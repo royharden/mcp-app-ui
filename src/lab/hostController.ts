@@ -82,7 +82,7 @@ export function createHostController(options: HostControllerOptions) {
   // buffered input is still being flushed can never overtake it.
   let deliveries: Promise<void> = Promise.resolve();
 
-  function enqueue(label: string, send: () => Promise<unknown>): void {
+  function enqueue(label: string, send: () => void | Promise<unknown>): void {
     deliveries = deliveries
       .then(async () => {
         if (state.phase === "torndown") return;

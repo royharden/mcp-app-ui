@@ -3,6 +3,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { RESOURCE_MIME_TYPE, registerAppResource, registerAppTool } from "@modelcontextprotocol/ext-apps/server";
+import type { AnySchema } from "@modelcontextprotocol/sdk/server/zod-compat.js";
 import { ZodError, type ZodTypeAny, type z } from "zod";
 import { type Clock, type RandomSource, sha256Hex, toBase64Url } from "./domain/crypto.ts";
 import { DomainError, type ErrorCode } from "./domain/errors.ts";
@@ -134,7 +135,9 @@ export function createServer(options: CreateServerOptions): McpServer {
       title: "Open approval desk",
       description:
         "Open the interactive approval desk on a filtered page of the synthetic queue. Returns the same rows as list_approvals plus a UI link. Recording a decision happens only inside the desk.",
-      inputSchema: QueryInputSchema,
+      // ext-apps types this field as a raw shape or its own Zod alias. The strict
+      // ZodObject still runs: the SDK keeps object schemas that expose .shape.
+      inputSchema: QueryInputSchema as unknown as AnySchema,
       outputSchema: QueueOutputShape,
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       _meta: { ui: { resourceUri: VIEW_URI, visibility: ["model", "app"] } },

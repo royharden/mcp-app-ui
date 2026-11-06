@@ -8,7 +8,8 @@
     "node": ">=22.6.0"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "npm run build:view && tsc --noEmit -p tsconfig.json",
+    "lint": "tsc --noEmit -p tsconfig.json",
     "build:view": "vite build --config vite.view.config.ts && node --experimental-strip-types scripts/embed-view.ts",
     "build:lab": "vite build --config vite.config.ts",
     "build:server": "vite build --config vite.server.config.ts",

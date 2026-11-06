@@ -22,6 +22,7 @@ import { createHostController, type HostController, type ViewFrame } from "../sr
 import { EXPECTED_MIME } from "../src/lab/labSession.ts";
 import type { ProtocolLog } from "../src/lab/protocolLog.ts";
 import { viewDriver, waitFor, type ViewDriver } from "./dom.ts";
+import { harnessFrameWindow, installPostMessageSource } from "./postMessageSource.ts";
 import type { Recorder } from "./recorder.ts";
 
 export type FaultName = "submitTimeoutAfterCommit" | "listTransportError";
@@ -86,11 +87,15 @@ export function createHarnessFrame(doc: Document): HarnessFrame {
   iframe.setAttribute("sandbox", "allow-scripts allow-same-origin");
   iframe.setAttribute("title", "Approval Desk view (harness)");
   doc.body.appendChild(iframe);
-  const win = iframe.contentWindow;
-  if (!win) throw new Error("Exact-bundle layer blocked: this DOM gives the iframe no window.");
+  // srcdoc replaces contentWindow. The transport holds one endpoint that
+  // forwards to the live window and is the source the host accepts.
+  const endpoint = harnessFrameWindow(iframe);
+  installPostMessageSource(doc.defaultView);
+  installPostMessageSource(iframe.contentWindow);
+  installPostMessageSource(iframe.contentWindow?.parent ?? null);
   return {
     iframe,
-    window: win,
+    window: endpoint,
     load: (html) => {
       iframe.srcdoc = html;
     },
