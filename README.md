@@ -8,6 +8,8 @@ An MCP App with an interactive approval UI. It records **synthetic** approve/rej
 
 > **Honest status (2026-10-23):** the source, tests and docs are written. **Nothing has been installed, built, tested or run.** The source was built under a static-checks-only construction mode. Every runtime claim is pending; see `docs/LIMITATIONS.md` and `DEVELOPMENT-STATUS.md`.
 
+The 2026-10-23 paragraph stays. Later local checks on this activation line did install, typecheck, test, and build. The coordination handoff for that conversion is the outer wrapper `HANDOFF.md`. Restart of `dist/server/stdio.js` still returns the seeded in-memory queue. There is no database.
+
 ## What is here
 
 | Part | Path | What it is |
