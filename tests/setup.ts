@@ -1,5 +1,7 @@
 // Declared DOM shims for happy-dom runs. They make dependencies load; they prove nothing about
 // layout, focus, media queries, CSP or isolation. Installed only when a DOM is present.
+import { installPostMessageSource } from "../harness/postMessageSource.ts";
+
 export const INSTALLED_SHIMS: string[] = [];
 
 type ShimWindow = Window & typeof globalThis;
@@ -51,5 +53,8 @@ export function installDomShims(w: ShimWindow): string[] {
 }
 
 if (typeof window !== "undefined") {
-  INSTALLED_SHIMS.push(...installDomShims(window as ShimWindow));
+  const host = window as ShimWindow;
+  INSTALLED_SHIMS.push(...installDomShims(host));
+  installPostMessageSource(host);
+  INSTALLED_SHIMS.push("postMessage source: sending script window");
 }

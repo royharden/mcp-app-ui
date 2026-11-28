@@ -2,18 +2,19 @@
 // Runs every declarative scenario through the exact bundle and compares observations with its
 // expectations. injectedFault runs are reported separately and never count as real-server passes.
 import { readdirSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BUILT_VIEW, baseIdentity, runScenario, ScenarioSchema } from "../../harness/index.ts";
 
-const dir = fileURLToPath(new URL("../../harness/scenarios/", import.meta.url));
+// happy-dom does not keep import.meta.url on the file: scheme, so this cannot use fileURLToPath.
+const dir = join(process.cwd(), "harness", "scenarios");
 const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
 
 describe("declarative scenarios", () => {
   it("all scenario files validate against the allowlisted schema", () => {
     expect(files.length).toBeGreaterThanOrEqual(6);
     for (const f of files) {
-      const parsed = ScenarioSchema.safeParse(JSON.parse(readFileSync(dir + f, "utf8")));
+      const parsed = ScenarioSchema.safeParse(JSON.parse(readFileSync(join(dir, f), "utf8")));
       expect(parsed.success, f).toBe(true);
     }
   });
@@ -35,7 +36,7 @@ describe("declarative scenarios", () => {
 
   for (const file of files) {
     it(`scenario ${file}`, async () => {
-      const input = JSON.parse(readFileSync(dir + file, "utf8"));
+      const input = JSON.parse(readFileSync(join(dir, file), "utf8"));
       const run = await runScenario(input, { viewHtml: BUILT_VIEW.html, identity: baseIdentity() });
       const { expected } = run.scenario;
       for (const [id, status] of Object.entries(expected.statuses ?? {})) expect(run.observed.statuses[id], id).toBe(status);

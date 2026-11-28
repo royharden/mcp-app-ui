@@ -83,8 +83,9 @@ The trace is produced by `harness/recorder.ts`.
 | `ResizeObserver` | Never fires |
 | `IntersectionObserver` | Never fires |
 | `scrollIntoView` | No-op |
+| `postMessage` source | The sending script's window. happy-dom 17 otherwise reports the target's parent, or the target itself when it is the top window, so the host transport ignores the view. |
 
-The view frame relies on happy-dom's own implementations, because injecting shims would alter the exact HTML.
+The view frame relies on happy-dom's own implementations, because injecting shims would alter the exact HTML. The harness remembers the document that wrote or inserted the script and corrects the message source on the host window. It also keeps one frame endpoint, because happy-dom replaces `contentWindow` when `srcdoc` is set. Neither change edits the built HTML.
 
 Shims establish nothing about layout, focus, media queries, CSP or isolation.
 
